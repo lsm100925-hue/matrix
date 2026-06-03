@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>유튜브 알고리즘</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; background-color: #f9f9f9; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .navbar { width: 100%; max-width: 1000px; display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 2px solid #eee; margin-bottom: 20px; }
+        .logo { color: #ff0000; font-size: 24px; font-weight: bold; }
+        .status-panel { background: #fff; width: 100%; max-width: 960px; padding: 15px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; border: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center;}
+        
+        .video-grid { width: 100%; max-width: 1000px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+        .video-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1px solid #eee; transition: transform 0.2s; position: relative; display: flex; flex-direction: column; justify-content: space-between;}
+        
+        .thumbnail { width: 100%; height: 120px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); text-align: center; padding: 10px; box-sizing: border-box; }
+        .info-box { padding: 12px; flex-grow: 1; }
+        .video-title { font-size: 14px; font-weight: bold; margin: 0 0 6px 0; line-height: 1.4; height: 38px; overflow: hidden; }
+        .video-meta { font-size: 11px; color: #606060; margin-bottom: 10px;}
+        
+        .watch-btn { width: 100%; background: #222; color: white; border: none; padding: 8px; font-weight: bold; cursor: pointer; font-size: 13px; transition: background 0.2s;}
+        .watch-btn:hover { background: #ff0000; }
+        
+        .score-tag { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.8); color: #fff; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+        .taste-badge { background: #eee; padding: 5px 10px; border-radius: 15px; font-size: 11px; font-weight: bold; color: #333;}
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="logo">예시</div>
+        <div style="font-size: 14px; color: #666; font-weight: bold;">알고리즘 예시</div>
+    </div>
+
+    <div class="status-panel">
+        <div>
+            <h3 style="margin: 0 0 5px 0;" id="userName">👤 사용자: 승민</h3>
+        </div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <div class="taste-badge" id="tasteIdol">🎵 아이돌: 0.20</div>
+            <div class="taste-badge" id="tasteGame">🎮 게임: 0.20</div>
+            <div class="taste-badge" id="tasteCook">🍳 요리: 0.20</div> 
+            <div class="taste-badge" id="tasteStudy">🏫 입시: 0.20</div>  
+            <div class="taste-badge" id="tasteCoding">🖥️ 코딩: 0.20</div>  
+        </div>
+    </div>
+
+    <div class="video-grid" id="videoGrid"></div>
+
+    <script>
+        let userTaste = [0.20, 0.20, 0.20, 0.20, 0.20]; 
+
+        const videos = [
+            { id: 0, title: "T1 vs GEN.G 레전드 매치 하이라이트", features: [0.00, 1.00, 0.00, 0.00, 0.00], channel: "LCK 공식", color: "#2c3e50" },
+            { id: 1, title: "뉴진스(NewJeans) 신곡 M/V 최초공개", features: [1.00, 0.00, 0.00, 0.00, 0.00], channel: "HYBE LABELS", color: "#e74c3c" },
+            { id: 2, title: "통삼겹살 맛있게 굽는 마야르 반응의 비밀", features: [0.00, 0.00, 1.00, 0.00, 0.00], channel: "승우아빠", color: "#d35400" }, 
+            { id: 3, title: "아이브(IVE) 인기가요 무대 교차편집", features: [1.00, 0.00, 0.00, 0.00, 0.00], channel: "SBS K-POP", color: "#9b59b6" },
+            { id: 4, title: "피시방에서 10만원어치 먹방하면서 롤하기", features: [0.00, 0.50, 0.50, 0.00, 0.00], channel: "종합유튜버", color: "#27ae60" },
+            { id: 5, title: "의대 정원 확대? 고1이 지금 당장 준비해야 할 입시 전략", features: [0.00, 0.00, 0.00, 1.00, 0.00], channel: "메가입시", color: "#8e44ad" },
+            { id: 6, title: "HTML/CSS 메모장으로 10분 만에 웹사이트 만들기 기초", features: [0.00, 0.00, 0.00, 0.00, 1.00], channel: "코딩코치", color: "#2980b9" },
+            { id: 7, title: "중요! 전교 1등이 코딩할 때만 쓰는 집중력 유도 백색소음", features: [0.00, 0.00, 0.00, 0.50, 0.50], channel: "공부방", color: "#16a085" }
+        ];
+
+        function refreshFeed() {
+            document.getElementById('tasteIdol').innerText = `🎵 아이돌: ${userTaste[0].toFixed(2)}`;
+            document.getElementById('tasteGame').innerText = `🎮 게임: ${userTaste[1].toFixed(2)}`;
+            document.getElementById('tasteCook').innerText = `🍳 요리: ${userTaste[2].toFixed(2)}`;
+            document.getElementById('tasteStudy').innerText = `🏫 입시: ${userTaste[3].toFixed(2)}`;
+            document.getElementById('tasteCoding').innerText = `🖥️ 코딩: ${userTaste[4].toFixed(2)}`;
+
+            let calculatedVideos = videos.map(video => {
+                const score = (userTaste[0] * video.features[0]) + 
+                              (userTaste[1] * video.features[1]) + 
+                              (userTaste[2] * video.features[2]) +
+                              (userTaste[3] * video.features[3]) +
+                              (userTaste[4] * video.features[4]);
+                return { ...video, score: score };
+            });
+
+            calculatedVideos.sort((a, b) => b.score - a.score);
+
+            const grid = document.getElementById('videoGrid');
+            grid.innerHTML = '';
+
+            calculatedVideos.forEach(video => {
+                const percentage = Math.round(video.score * 100);
+                grid.innerHTML += `
+                    <div class="video-card">
+                        <div class="score-tag">추천도 ${percentage}%</div>
+                        <div class="thumbnail" style="background-color: ${video.color}">${video.title}</div>
+                        <div class="info-box">
+                            <p class="video-title" style="font-size:13px;">${video.title}</p>
+                            <div class="video-meta">
+                                <span style="color:#666; font-weight:bold;">${video.channel}</span>
+                                <div style="margin-top:5px; color:#e74c3c; font-size:9px; font-weight:bold; letter-spacing:-0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    (${userTaste[0].toFixed(2)}×${video.features[0]})+...+(${userTaste[4].toFixed(2)}×${video.features[4]})
+                                </div>
+                            </div>
+                        </div>
+                        <button class="watch-btn" onclick="watchVideo(${video.id})">📺 영상 시청하기</button>
+                    </div>
+                `;
+            });
+        }
+
+        function watchVideo(videoId) {
+            const watchedVideo = videos.find(v => v.id === videoId);
+            
+            userTaste[0] = (userTaste[0] * 0.7) + (watchedVideo.features[0] * 0.3);
+            userTaste[1] = (userTaste[1] * 0.7) + (watchedVideo.features[1] * 0.3);
+            userTaste[2] = (userTaste[2] * 0.7) + (watchedVideo.features[2] * 0.3); 
+            userTaste[3] = (userTaste[3] * 0.7) + (watchedVideo.features[3] * 0.3); 
+            userTaste[4] = (userTaste[4] * 0.7) + (watchedVideo.features[4] * 0.3); 
+            
+            const sum = userTaste[0] + userTaste[1] + userTaste[2] + userTaste[3] + userTaste[4];
+            userTaste[0] /= sum;
+            userTaste[1] /= sum;
+            userTaste[2] /= sum;
+            userTaste[3] /= sum;
+            userTaste[4] /= sum;
+
+            refreshFeed();
+        }
+
+        refreshFeed();
+    </script>
+</body>
+</html>
